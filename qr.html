@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printable QR code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink: #1b1c1f; --muted: #6b6f78; --line: #ecebe7; --bg: #f3f2ee; }
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; gap: 20px; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .bar button, .bar a { font: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+    .bar .primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* The printable card */
+    .poster { width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 40px 36px 32px; text-align: center; box-shadow: 0 20px 60px -30px rgba(0,0,0,.3); }
+    .mark { width: 44px; height: 44px; border-radius: 12px; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; margin: 0 auto 12px; }
+    .shop { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+    .lead { color: var(--muted); margin-top: 4px; }
+    .qr { margin: 28px auto 22px; width: 260px; }
+    .qr img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+    .cta { font-weight: 600; font-size: 18px; }
+    .how { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .url { font-size: 11px; color: var(--muted); word-break: break-all; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+
+    @media print {
+      @page { margin: 18mm; }
+      body { background: #fff; padding: 0; }
+      .bar { display: none; }
+      .poster { box-shadow: none; width: 100%; max-width: 120mm; border: 1px solid #ddd; }
+      .qr { width: 70mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button class="primary" onclick="print()">Print</button>
+    <a id="download" download="shop-qr-code.png">Download PNG</a>
+    <a id="open" target="_blank" rel="noopener">Open shop ↗</a>
+  </div>
+
+  <div class="poster">
+    <div class="mark" id="mark"></div>
+    <div class="shop" id="shop"></div>
+    <div class="lead" id="lead"></div>
+    <div class="qr"><img id="qr" alt="QR code that opens the shop"></div>
+    <div class="cta">Scan to browse our products</div>
+    <div class="how">Point your phone camera or Google Lens at the code.</div>
+    <div class="url" id="url"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="products.js"></script>
+  <script>
+    // The code points at the shop page next to this file, e.g. https://you.github.io/qr-shop/
+    const target = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+    const qr = qrcode(0, "Q");          // "Q" error correction survives smudges and creases in print
+    qr.addData(target);
+    qr.make();
+    const src = qr.createDataURL(12, 4); // 12 px per module, 4-module quiet zone
+
+    document.getElementById("qr").src = src;
+    document.getElementById("download").href = src;
+    document.getElementById("open").href = target;
+    document.getElementById("url").textContent = target;
+    document.getElementById("shop").textContent = SHOP.name;
+    document.getElementById("mark").textContent = SHOP.name[0];
+    document.getElementById("lead").textContent = SHOP.tagline;
+  </script>
+</body>
+</html>
